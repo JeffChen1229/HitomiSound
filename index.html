@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的音效按鈕面板</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { margin-bottom: 16px; font-size: 1.5rem; }
+    .controls { margin-bottom: 24px; }
+    .stop-btn {
+      background-color: #e53935;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .stop-btn:active { transform: scale(0.96); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 16px;
+      width: 100%;
+      max-width: 800px;
+    }
+    .sound-btn {
+      background: linear-gradient(145deg, #2a2a2e, #1f1f23);
+      color: #fff;
+      border: 2px solid #3a3a40;
+      border-radius: 14px;
+      padding: 24px 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sound-btn:hover {
+      border-color: #4fc3f7;
+    }
+    .sound-btn:active, .sound-btn.playing {
+      transform: scale(0.95);
+      background: #4fc3f7;
+      color: #121212;
+      border-color: #4fc3f7;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>音效按鈕面板</h1>
+
+  <div class="controls">
+    <button class="stop-btn" onclick="stopAllSounds()">⏹ 停止全部音效</button>
+  </div>
+
+  <!-- 按鈕容器，由下方 JavaScript 自動產生 -->
+  <div class="grid" id="board"></div>
+
+  <script>
+    // 1. 在這裡設定你的按鈕名稱與對應的音效檔路徑
+    const soundList = [
+      { label: "掌聲鼓勵", file: "sounds/applause.mp3" },
+      { label: "答對音效", file: "sounds/correct.mp3" },
+      { label: "答錯音效", file: "sounds/wrong.mp3" },
+      { label: "搞笑滑倒", file: "sounds/slip.mp3" }
+    ];
+
+    const board = document.getElementById("board");
+    const activeAudios = [];
+
+    // 2. 動態產生按鈕
+    soundList.forEach(item => {
+      const btn = document.createElement("button");
+      btn.className = "sound-btn";
+      btn.textContent = item.label;
+
+      btn.addEventListener("click", () => {
+        playSound(item.file, btn);
+      });
+
+      board.appendChild(btn);
+    });
+
+    // 3. 播放音效函式（支援連續點擊疊加播放）
+    function playSound(src, btnElement) {
+      const audio = new Audio(src);
+      activeAudios.push(audio);
+
+      btnElement.classList.add("playing");
+      audio.play().catch(err => {
+        console.error("播放失敗，請檢查檔案路徑：", src, err);
+        btnElement.classList.remove("playing");
+      });
+
+      audio.addEventListener("ended", () => {
+        btnElement.classList.remove("playing");
+        const idx = activeAudios.indexOf(audio);
+        if (idx > -1) activeAudios.splice(idx, 1);
+      });
+    }
+
+    // 4. 停止所有正在播放的音效
+    function stopAllSounds() {
+      activeAudios.forEach(audio => {
+        audio.pause();
+        audio.currentTime = 0;
+      });
+      activeAudios.length = 0;
+      document.querySelectorAll(".sound-btn").forEach(b => b.classList.remove("playing"));
+    }
+  </script>
+</body>
+</html>
